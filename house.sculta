@@ -1,0 +1,641 @@
+# Storybook Cottage | Sculta-Pipe
+# Z-up, meters, front porch & sidewalk face -Y
+
+smooth(35)
+
+# ── Shared Lot & House Dimensions ────────────────────────────────────────────
+lot_w = 7.60     # square suburban lot tile width (X)
+lot_d = 7.60     # square suburban lot tile depth (Y)
+hw = 1.65        # half width of main cottage (total X = 3.30)
+hd = 1.35        # half depth of main cottage (total Y = 2.70)
+hy = 0.25        # shift cottage slightly back (+Y) to leave room for sidewalk & front yard
+z_plinth = 0.36
+z_eave = 2.18
+z_ridge = 3.78
+_px = 0.44       # porch & front door center X
+_fwx = -0.88     # front main window center X
+
+# ── 1. Square Suburban Lot Pad, Concrete Sidewalk & Brick Walkway ────────────
+lot_soil = box(lot_w, lot_d, 0.44, z0=-0.44)
+  | bevel(vertical, 0.06, segs=2)
+  | bevel(bottom_rim, 0.06, segs=2)
+  | mat("lot_soil", color=(0.44, 0.30, 0.19), roughness=0.92)
+  | group("terrain")
+
+lot_grass = box(lot_w + 0.06, lot_d + 0.06, 0.14, z0=-0.05)
+  | bevel(vertical, 0.06, segs=2)
+  | bevel(top_rim, 0.03, segs=2)
+  | mat("lawn_grass", color=(0.46, 0.72, 0.32), roughness=0.86)
+  | vcolor(low=(0.90, 0.96, 0.86), high=(1.04, 1.05, 0.95), axis=z, multiply=true)
+  | group("terrain")
+
+# Concrete sidewalk slabs running neatly along the front (-Y) edge (split cleanly around the brick walkway)
+_sw_xs = [-3.22, -2.14, -1.06, 2.02, 3.16]
+_sw_ws = [1.03, 1.03, 1.03, 1.12, 1.08]
+sidewalk_slabs = [
+  box(1.03, 0.80, 0.09, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move(-3.22, -3.38, 0),
+  box(1.03, 0.80, 0.09, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move(-2.14, -3.38, 0),
+  box(1.22, 0.80, 0.09, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move(-0.96, -3.38, 0),
+  box(1.24, 0.80, 0.09, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move( 1.94, -3.38, 0),
+  box(1.16, 0.80, 0.09, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move( 3.18, -3.38, 0)
+] | mat("concrete_slab", color=(0.82, 0.81, 0.78), roughness=0.86) | group("terrain/walkway")
+
+# Warm brick front walkway extending all the way from the front curb to the porch steps
+brick_walkway = box(1.16, 1.66, 0.098, z0=0.045)
+  | bevel(top_rim, 0.015, segs=1)
+  | move(_px, -2.95, 0)
+  | mat("walkway_brick", color=(0.76, 0.44, 0.34), roughness=0.84)
+  | group("terrain/walkway")
+
+# Brick runner edging borders along both sides of the walkway
+walkway_edging = [
+  box(0.09, 1.66, 0.106, z0=0.045) | bevel(top_rim, 0.012, segs=1) | move(_px - 0.61, -2.95, 0),
+  box(0.09, 1.66, 0.106, z0=0.045) | bevel(top_rim, 0.012, segs=1) | move(_px + 0.61, -2.95, 0)
+] | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85) | group("terrain/walkway")
+
+# Rich brown mulch flowerbed borders hugging front-left, front-right & side foundation
+flowerbed_mulch = [
+  box(1.55, 0.82, 0.07, z0=0.05) | bevel(vertical, 0.24, segs=3) | bevel(top_rim, 0.02, segs=1) | move(-1.55, hy - hd - 0.52, 0),
+  box(1.30, 0.80, 0.07, z0=0.05) | bevel(vertical, 0.24, segs=3) | bevel(top_rim, 0.02, segs=1) | move(1.78, hy - hd - 0.45, 0),
+  box(0.85, 2.25, 0.07, z0=0.05) | bevel(vertical, 0.24, segs=3) | bevel(top_rim, 0.02, segs=1) | move(hw + 0.72, hy + 0.05, 0)
+] | mat("mulch_soil", color=(0.35, 0.23, 0.15), roughness=0.94) | group("terrain/beds")
+
+# ── 2. Red-Brick Foundation, Buttercream Clapboard Walls & White Trim ────────
+plinth = box(hw * 2 + 0.16, hd * 2 + 0.16, z_plinth + 0.04, z0=0.03)
+  | bevel(vertical, 0.04, segs=2)
+  | move(0, hy, 0)
+  | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85)
+  | group("house/structure")
+
+# Crisp white water-table trim ledge separating brick plinth from yellow clapboard
+plinth_trim = box(hw * 2 + 0.22, hd * 2 + 0.22, 0.065, z0=z_plinth - 0.02)
+  | bevel(all, 0.015, segs=1)
+  | move(0, hy, 0)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/structure")
+
+# Main gabled buttercream-yellow cottage walls
+_house_profile = [
+  (-hw, z_plinth),
+  ( hw, z_plinth),
+  ( hw, z_eave),
+  (0.0, z_ridge - 0.05),
+  (-hw, z_eave)
+]
+_main_body_raw = extrude2d(_house_profile, -hd, hd) | rot(90, 0, 0) | move(0, hy, 0)
+
+_door_cut = box(0.76, 0.36, 1.32, at=(_px, hy - hd, z_plinth + 0.66))
+_front_win_cut = box(0.68, 0.36, 0.70, at=(_fwx, hy - hd, z_plinth + 0.98))
+_back_win_cut = box(0.78, 0.36, 0.72, at=(0.0, hy + hd, z_plinth + 0.98))
+_left_win_cut = box(0.36, 0.72, 0.72, at=(-hw, hy + 0.05, z_plinth + 0.98))
+
+cottage_walls = _main_body_raw
+  | cut(_door_cut)
+  | cut(_front_win_cut)
+  | cut(_back_win_cut)
+  | cut(_left_win_cut)
+  | mat("siding_yellow", color=(0.94, 0.85, 0.56), roughness=0.78)
+  | vcolor(low=(0.94, 0.91, 0.85), high=(1.03, 1.02, 0.99), axis=z, multiply=true)
+  | group("house/structure")
+
+# Crisp horizontal clapboard siding accent ribs on the main walls
+_lap_zs = [0.54, 0.74, 0.94, 1.14, 1.34, 1.54, 1.74, 1.94]
+clapboard_strips = [
+  box(hw * 2 + 0.045, hd * 2 + 0.045, 0.045, at=(0, hy, lz))
+  for lz in _lap_zs
+] | cut(box(0.84, 0.50, 1.40, at=(_px, hy - hd, z_plinth + 0.68)))
+  | cut(box(0.74, 0.50, 0.76, at=(_fwx, hy - hd, z_plinth + 0.98)))
+  | cut(box(0.84, 0.50, 0.76, at=(0.0, hy + hd, z_plinth + 0.98)))
+  | cut(box(0.50, 0.78, 0.76, at=(-hw, hy + 0.05, z_plinth + 0.98)))
+  | mat("siding_yellow_hi", color=(0.97, 0.89, 0.63), roughness=0.76)
+  | group("house/structure")
+
+# Bright white vertical corner trim boards & eave frieze board
+_cboard = box(0.14, 0.14, z_eave - z_plinth + 0.04, z0=z_plinth)
+  | bevel(vertical, 0.018, segs=1)
+corner_boards = inst(
+  _cboard | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68),
+  at=[
+    (-hw - 0.01, hy - hd - 0.01, 0), (hw + 0.01, hy - hd - 0.01, 0),
+    (-hw - 0.01, hy + hd + 0.01, 0), (hw + 0.01, hy + hd + 0.01, 0)
+  ],
+  group="house/trim",
+  name="corner_board"
+)
+
+gable_trim_beams = [
+  box(hw * 2 + 0.14, 0.10, 0.10, at=(0, hy - hd - 0.01, z_eave - 0.02)) | bevel(all, 0.015, segs=1),
+  box(hw * 2 + 0.14, 0.10, 0.10, at=(0, hy + hd + 0.01, z_eave - 0.02)) | bevel(all, 0.015, segs=1)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/trim")
+
+# ── 3. Side Bay Window Nook (+X side) ────────────────────────────────────────
+bay_plinth = box(0.70, 1.52, z_plinth + 0.02, z0=0.03)
+  | bevel(vertical, 0.04, segs=1)
+  | move(hw + 0.28, hy + 0.05, 0)
+  | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85)
+  | group("house/bay_nook")
+
+bay_plinth_trim = box(0.74, 1.56, 0.06, z0=z_plinth - 0.02)
+  | move(hw + 0.28, hy + 0.05, 0)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/bay_nook")
+
+bay_body = box(0.66, 1.40, 1.40, z0=z_plinth)
+  | move(hw + 0.24, hy + 0.05, 0)
+  | cut(box(0.32, 0.94, 0.76, at=(hw + 0.56, hy + 0.05, z_plinth + 0.78)))
+  | mat("siding_yellow", color=(0.94, 0.85, 0.56), roughness=0.78)
+  | group("house/bay_nook")
+
+bay_corner_trim = [
+  box(0.10, 0.10, 1.40, z0=z_plinth) | move(hw + 0.56, hy + 0.05 - 0.68, 0),
+  box(0.10, 0.10, 1.40, z0=z_plinth) | move(hw + 0.56, hy + 0.05 + 0.68, 0)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/bay_nook")
+
+_bay_roof_prof = [(-0.08, 0.0), (0.80, 0.0), (0.80, 0.12), (-0.08, 0.42)]
+bay_roof = extrude2d(_bay_roof_prof, -0.82, 0.82)
+  | rot(90, 0, 0)
+  | move(hw - 0.04, hy + 0.05, z_plinth + 1.38)
+  | mat("roof_slate", color=(0.31, 0.38, 0.46), roughness=0.72)
+  | group("house/bay_nook")
+
+bay_roof_fascia = box(0.84, 1.68, 0.07, at=(hw + 0.36, hy + 0.05, z_plinth + 1.37))
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/bay_nook")
+
+bay_window_glass = box(0.08, 0.90, 0.72, at=(hw + 0.44, hy + 0.05, z_plinth + 0.78))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/bay_nook")
+
+bay_window_frame = [
+  box(0.14, 1.04, 0.08, at=(hw + 0.54, hy + 0.05, z_plinth + 1.16)) | bevel(all, 0.015, segs=1),
+  box(0.18, 1.08, 0.08, at=(hw + 0.56, hy + 0.05, z_plinth + 0.40)) | bevel(all, 0.015, segs=1),
+  box(0.12, 0.08, 0.76, at=(hw + 0.54, hy + 0.05 - 0.48, z_plinth + 0.78)),
+  box(0.12, 0.08, 0.76, at=(hw + 0.54, hy + 0.05 + 0.48, z_plinth + 0.78)),
+  box(0.09, 0.045, 0.72, at=(hw + 0.51, hy + 0.05 - 0.16, z_plinth + 0.78)),
+  box(0.09, 0.045, 0.72, at=(hw + 0.51, hy + 0.05 + 0.16, z_plinth + 0.78)),
+  box(0.09, 0.90, 0.045, at=(hw + 0.51, hy + 0.05, z_plinth + 0.78))
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/bay_nook")
+
+# ── 4. Crisp Slate-Blue Shingle Roof, White Fascia & Gabled Dormer ──────────
+_roof_overhang_y = hd + 0.40
+_roof_profile = [
+  (-2.14, z_eave - 0.24),
+  ( 0.00, z_ridge + 0.22),
+  ( 2.14, z_eave - 0.24),
+  ( 2.04, z_eave - 0.40),
+  ( 0.00, z_ridge - 0.02),
+  (-2.04, z_eave - 0.40)
+]
+roof_main = extrude2d(_roof_profile, -_roof_overhang_y, _roof_overhang_y)
+  | rot(90, 0, 0)
+  | move(0, hy, 0)
+  | mat("roof_slate", color=(0.31, 0.38, 0.46), roughness=0.72)
+  | vcolor(low=(0.86, 0.88, 0.92), high=(1.08, 1.08, 1.06), axis=z, multiply=true)
+  | group("house/roof")
+
+# Crisp bright-white bargeboards framing front & back roof gables
+_barge_front = extrude2d(_roof_profile, _roof_overhang_y - 0.05, _roof_overhang_y + 0.07) | rot(90, 0, 0) | move(0, hy, 0)
+_barge_back  = extrude2d(_roof_profile, -_roof_overhang_y - 0.07, -_roof_overhang_y + 0.05) | rot(90, 0, 0) | move(0, hy, 0)
+roof_bargeboards = [_barge_front, _barge_back]
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/roof")
+
+# Slate-charcoal rounded ridge cap along roof peak
+roof_ridge = cyl(0.115, _roof_overhang_y * 2 + 0.20, segs=18, axis=y, at=(0, hy, z_ridge + 0.21))
+  | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68)
+  | group("house/roof")
+
+# Subtle two-tone slate shingle patches lying cleanly along the roof slope
+# Outer roof slope: from (0, 4.00) to (2.14, 1.94) -> dz/dx = -0.9626 -> angle = 43.9 deg
+_shingle_a = box(0.24, 0.34, 0.048) | bevel(all, 0.012, segs=1)
+_shingle_b = box(0.24, 0.24, 0.048) | bevel(all, 0.012, segs=1)
+_slope_ang = 43.9
+_sh_a_pts = [
+  ( 0.50, hy - 1.10, 3.52,  _slope_ang), ( 0.50, hy - 0.74, 3.52,  _slope_ang),
+  ( 0.74, hy - 0.92, 3.29,  _slope_ang),
+  ( 0.50, hy + 0.72, 3.52,  _slope_ang), ( 0.50, hy + 1.08, 3.52,  _slope_ang),
+  ( 0.74, hy + 0.90, 3.29,  _slope_ang),
+  ( 1.24, hy + 0.68, 2.81,  _slope_ang), ( 1.24, hy + 1.04, 2.81,  _slope_ang),
+  ( 1.48, hy + 0.86, 2.58,  _slope_ang),
+  ( 1.24, hy - 1.18, 2.81,  _slope_ang), ( 1.48, hy - 1.00, 2.58,  _slope_ang),
+  (-0.50, hy - 1.08, 3.52, -_slope_ang), (-0.50, hy - 0.72, 3.52, -_slope_ang),
+  (-0.74, hy - 0.90, 3.29, -_slope_ang),
+  (-1.24, hy - 1.14, 2.81, -_slope_ang), (-1.24, hy - 0.78, 2.81, -_slope_ang),
+  (-1.48, hy - 0.96, 2.58, -_slope_ang),
+  (-0.50, hy + 1.16, 3.52, -_slope_ang), (-1.24, hy + 1.18, 2.81, -_slope_ang)
+]
+roof_shingles_light = [
+  _shingle_a | rot(0, ry, 0) | move(x, y, z)
+  for (x, y, z, ry) in _sh_a_pts
+] | mat("roof_slate_lt", color=(0.40, 0.48, 0.57), roughness=0.74) | group("house/roof")
+
+_sh_b_pts = [
+  ( 0.74, hy - 1.26, 3.29,  _slope_ang), ( 1.00, hy + 0.88, 3.04,  _slope_ang),
+  ( 1.48, hy - 1.32, 2.58,  _slope_ang), ( 0.50, hy + 0.36, 3.52,  _slope_ang),
+  (-0.74, hy - 0.54, 3.29, -_slope_ang), (-1.48, hy - 0.62, 2.58, -_slope_ang),
+  (-0.74, hy + 1.26, 3.29, -_slope_ang), (-1.48, hy + 1.10, 2.58, -_slope_ang)
+]
+roof_shingles_dark = [
+  _shingle_b | rot(0, ry, 0) | move(x, y, z)
+  for (x, y, z, ry) in _sh_b_pts
+] | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68) | group("house/roof")
+
+# Cute gabled dormer on the +X roof slope
+_dm_prof = [(-0.38, 0.0), (0.38, 0.0), (0.38, 0.38), (0.0, 0.70), (-0.38, 0.38)]
+dormer_body = extrude2d(_dm_prof, -0.34, 0.44)
+  | rot(90, 0, 90)
+  | move(0.90, hy - 0.20, 2.50)
+  | mat("siding_yellow", color=(0.94, 0.85, 0.56), roughness=0.78)
+  | group("house/dormer")
+
+_dm_roof_prof = [
+  (-0.52, 0.31), (0.0, 0.80), (0.52, 0.31),
+  (0.45, 0.23), (0.0, 0.67), (-0.45, 0.23)
+]
+dormer_roof = extrude2d(_dm_roof_prof, -0.44, 0.54)
+  | rot(90, 0, 90)
+  | move(0.90, hy - 0.20, 2.50)
+  | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68)
+  | group("house/dormer")
+
+dormer_fascia = extrude2d(_dm_roof_prof, 0.50, 0.57)
+  | rot(90, 0, 90)
+  | move(0.90, hy - 0.20, 2.50)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/dormer")
+
+dormer_window_ring = torus(0.18, 0.040, segs=24, rings=10)
+  | rot(0, 90, 0)
+  | move(1.37, hy - 0.20, 2.86)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/dormer")
+
+dormer_window_cross = [
+  box(0.05, 0.34, 0.032, at=(1.37, hy - 0.20, 2.86)),
+  box(0.05, 0.032, 0.34, at=(1.37, hy - 0.20, 2.86))
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/dormer")
+
+dormer_window_glass = cyl(0.165, 0.06, segs=24, axis=x, at=(1.34, hy - 0.20, 2.86))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/dormer")
+
+# ── 5. Red-Brick Chimney & Smoke Puffs ──────────────────────────────────────
+chimney_shaft = box(0.64, 0.64, 1.95, z0=2.38)
+  | bevel(vertical, 0.035, segs=2)
+  | move(-1.02, hy + 0.52, 0)
+  | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85)
+  | group("house/chimney")
+
+chimney_cap = box(0.80, 0.80, 0.16, z0=4.28)
+  | bevel(all, 0.03, segs=2)
+  | move(-1.02, hy + 0.52, 0)
+  | mat("concrete_slab", color=(0.82, 0.81, 0.78), roughness=0.86)
+  | group("house/chimney")
+
+chimney_pot = cyl(0.19, 0.26, segs=18, z0=4.42)
+  | move(-1.02, hy + 0.52, 0)
+  | mat("walkway_brick", color=(0.76, 0.44, 0.34), roughness=0.84)
+  | group("house/chimney")
+
+smoke_puff_1 = icosphere(0.16, subdiv=2) | move(-1.02, hy + 0.54, 4.86)
+  | mat("chimney_smoke", color=(0.98, 0.98, 0.97, 0.48), roughness=0.95, alpha=0.48) | group("house/chimney")
+smoke_puff_2 = icosphere(0.23, subdiv=2) | scale(1.15, 1.0, 0.92) | move(-0.88, hy + 0.66, 5.26)
+  | mat("chimney_smoke", color=(0.98, 0.98, 0.97, 0.48), roughness=0.95, alpha=0.48) | group("house/chimney")
+smoke_puff_3 = icosphere(0.30, subdiv=2) | scale(1.22, 1.05, 0.90) | move(-0.62, hy + 0.82, 5.72)
+  | mat("chimney_smoke", color=(0.98, 0.98, 0.97, 0.48), roughness=0.95, alpha=0.48) | group("house/chimney")
+smoke_puff_4 = icosphere(0.24, subdiv=2) | scale(1.18, 1.05, 0.85) | move(-0.30, hy + 0.98, 6.16)
+  | mat("chimney_smoke", color=(0.98, 0.98, 0.97, 0.48), roughness=0.95, alpha=0.48) | group("house/chimney")
+
+# ── 6. White-Railing Front Porch & Paneled Door (-Y) ────────────────────────
+porch_base = box(1.48, 0.96, 0.26, z0=0.04)
+  | move(_px, hy - hd - 0.44, 0)
+  | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85)
+  | group("house/porch")
+
+porch_deck = box(1.54, 1.02, 0.11, z0=0.28)
+  | bevel(top_rim, 0.02, segs=1)
+  | move(_px, hy - hd - 0.46, 0)
+  | mat("honey_wood", color=(0.76, 0.52, 0.31), roughness=0.66)
+  | group("house/porch")
+
+# Two crisp wooden porch steps leading down onto the brick walkway
+porch_steps = [
+  box(1.06, 0.28, 0.14, z0=0.14) | bevel(top_rim, 0.015, segs=1) | move(_px, hy - hd - 1.04, 0),
+  box(1.06, 0.28, 0.10, z0=0.04) | bevel(top_rim, 0.015, segs=1) | move(_px, hy - hd - 1.28, 0)
+] | mat("honey_wood", color=(0.76, 0.52, 0.31), roughness=0.66) | group("house/porch")
+
+# Crisp white porch step stringer sides
+porch_step_sides = [
+  box(0.08, 0.54, 0.24, z0=0.04) | move(_px - 0.55, hy - hd - 1.14, 0),
+  box(0.08, 0.54, 0.24, z0=0.04) | move(_px + 0.55, hy - hd - 1.14, 0)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/porch")
+
+# Bright white turned porch columns with plinth bases & capitals
+porch_columns = [
+  cyl(0.070, 1.50, segs=16, z0=0.40) | move(_px - 0.64, hy - hd - 0.84, 0),
+  cyl(0.070, 1.50, segs=16, z0=0.40) | move(_px + 0.64, hy - hd - 0.84, 0),
+  box(0.19, 0.19, 0.22, z0=0.38) | bevel(all, 0.018, segs=1) | move(_px - 0.64, hy - hd - 0.84, 0),
+  box(0.19, 0.19, 0.22, z0=0.38) | bevel(all, 0.018, segs=1) | move(_px + 0.64, hy - hd - 0.84, 0),
+  box(0.19, 0.19, 0.10, z0=1.82) | bevel(all, 0.015, segs=1) | move(_px - 0.64, hy - hd - 0.84, 0),
+  box(0.19, 0.19, 0.10, z0=1.82) | bevel(all, 0.015, segs=1) | move(_px + 0.64, hy - hd - 0.84, 0)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/porch")
+
+# Crisp white porch railings & vertical balusters along BOTH porch sides!
+_bal_ys = [hy - hd - 0.18, hy - hd - 0.34, hy - hd - 0.50, hy - hd - 0.66]
+porch_railings = [
+  # Left side top & bottom rails
+  box(0.08, 0.84, 0.065, at=(_px - 0.64, hy - hd - 0.42, 0.94)) | bevel(all, 0.012, segs=1),
+  box(0.07, 0.84, 0.055, at=(_px - 0.64, hy - hd - 0.42, 0.45)),
+  # Right side top & bottom rails
+  box(0.08, 0.84, 0.065, at=(_px + 0.64, hy - hd - 0.42, 0.94)) | bevel(all, 0.012, segs=1),
+  box(0.07, 0.84, 0.055, at=(_px + 0.64, hy - hd - 0.42, 0.45))
+] + [
+  box(0.042, 0.042, 0.50, at=(_px - 0.64, by, 0.69)) for by in _bal_ys
+] + [
+  box(0.042, 0.042, 0.50, at=(_px + 0.64, by, 0.69)) for by in _bal_ys
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/porch")
+
+# Slate-blue gabled porch roof + crisp white gable fascia & infill
+_porch_roof_prof = [
+  (-0.90, 0.0), (0.0, 0.48), (0.90, 0.0),
+  (0.82, -0.09), (0.0, 0.36), (-0.82, -0.09)
+]
+porch_canopy = extrude2d(_porch_roof_prof, -0.58, 0.60)
+  | rot(90, 0, 0)
+  | move(_px, hy - hd - 0.46, 1.90)
+  | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68)
+  | group("house/porch")
+
+porch_fascia = extrude2d(_porch_roof_prof, 0.56, 0.63)
+  | rot(90, 0, 0)
+  | move(_px, hy - hd - 0.46, 1.90)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/porch")
+
+_porch_fill_prof = [(-0.78, 0.0), (0.78, 0.0), (0.0, 0.38)]
+porch_gable_infill = extrude2d(_porch_fill_prof, -0.06, 0.06)
+  | rot(90, 0, 0)
+  | move(_px, hy - hd - 0.84, 1.88)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/porch")
+
+# Front Door & Hanging Brass Lantern
+door_frame = [
+  box(0.94, 0.16, 0.10, at=(_px, hy - hd - 0.02, z_plinth + 1.34)) | bevel(all, 0.018, segs=1),
+  box(0.10, 0.16, 1.36, at=(_px - 0.42, hy - hd - 0.02, z_plinth + 0.66)) | bevel(all, 0.018, segs=1),
+  box(0.10, 0.16, 1.36, at=(_px + 0.42, hy - hd - 0.02, z_plinth + 0.66)) | bevel(all, 0.018, segs=1)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/door")
+
+front_door = box(0.74, 0.10, 1.28, at=(_px, hy - hd + 0.06, z_plinth + 0.66))
+  | bevel(all, 0.018, segs=1)
+  | mat("oak_door", color=(0.64, 0.39, 0.22), roughness=0.60)
+  | group("house/door")
+
+door_porthole_ring = torus(0.14, 0.025, segs=22, rings=8)
+  | rot(90, 0, 0)
+  | move(_px, hy - hd - 0.01, z_plinth + 0.96)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
+  | group("house/door")
+
+door_porthole_glow = cyl(0.125, 0.05, segs=22, axis=y, at=(_px, hy - hd + 0.01, z_plinth + 0.96))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/door")
+
+door_knob = sphere(0.050, segs=14, rings=10)
+  | move(_px + 0.24, hy - hd - 0.03, z_plinth + 0.60)
+  | mat("warm_brass", color=(0.92, 0.74, 0.32), metallic=0.85, roughness=0.28)
+  | group("house/door")
+
+lantern_bracket = [
+  box(0.045, 0.20, 0.045, at=(_px + 0.64, hy - hd - 0.96, 1.66)),
+  cone(0.105, 0.02, 0.085, segs=12, z0=1.54) | move(_px + 0.64, hy - hd - 1.02, 0),
+  cyl(0.075, 0.04, segs=12, z0=1.36) | move(_px + 0.64, hy - hd - 1.02, 0)
+] | mat("warm_brass", color=(0.92, 0.74, 0.32), metallic=0.85, roughness=0.28) | group("house/porch")
+
+lantern_bulb = cyl(0.065, 0.15, segs=14, z0=1.40)
+  | move(_px + 0.64, hy - hd - 1.02, 0)
+  | mat("lantern_glow", color=(1.00, 0.94, 0.68), roughness=0.18, emissive=(1.00, 0.84, 0.42), emissive_strength=2.2)
+  | group("house/porch")
+
+# ── 7. White-Framed Sash Windows, Teal Shutters & Flower Boxes ───────────────
+def win_frame_y(cx, cy, cz, dir_y) = [
+  box(0.80, 0.12, 0.08, at=(cx, cy + dir_y * 0.02, cz + 0.35)) | bevel(all, 0.015, segs=1),
+  box(0.88, 0.18, 0.08, at=(cx, cy + dir_y * 0.05, cz - 0.35)) | bevel(all, 0.015, segs=1),
+  box(0.08, 0.12, 0.70, at=(cx - 0.36, cy + dir_y * 0.02, cz)),
+  box(0.08, 0.12, 0.70, at=(cx + 0.36, cy + dir_y * 0.02, cz)),
+  box(0.042, 0.08, 0.66, at=(cx, cy + dir_y * 0.01, cz)),
+  box(0.66, 0.08, 0.042, at=(cx, cy + dir_y * 0.01, cz))
+]
+
+# Front main window (-Y)
+front_win_glass = box(0.66, 0.06, 0.66, at=(_fwx, hy - hd + 0.08, z_plinth + 0.98))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/windows")
+front_win_frame = win_frame_y(_fwx, hy - hd, z_plinth + 0.98, -1)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/windows")
+front_win_shutters = [
+  box(0.24, 0.06, 0.68, at=(_fwx - 0.52, hy - hd - 0.04, z_plinth + 0.98)) | bevel(all, 0.015, segs=1),
+  box(0.24, 0.06, 0.68, at=(_fwx + 0.52, hy - hd - 0.04, z_plinth + 0.98)) | bevel(all, 0.015, segs=1)
+] | mat("teal_shutter", color=(0.33, 0.63, 0.60), roughness=0.62) | group("house/windows")
+
+# Front window flower box + lush blooms
+front_flower_box = box(0.84, 0.24, 0.20, at=(_fwx, hy - hd - 0.14, z_plinth + 0.49))
+  | bevel(all, 0.02, segs=1)
+  | mat("honey_wood", color=(0.76, 0.52, 0.31), roughness=0.66) | group("house/flowers")
+
+front_box_leaves = [
+  icosphere(0.11, subdiv=1) | move(_fwx - 0.28 + i * 0.14, hy - hd - 0.16, z_plinth + 0.63)
+  for i in range(5)
+] | mat("foliage_mid", color=(0.40, 0.70, 0.30), roughness=0.80) | group("house/flowers")
+
+front_box_blooms_p = [
+  sphere(0.056, segs=10, rings=8) | move(_fwx - 0.26, hy - hd - 0.20, z_plinth + 0.71),
+  sphere(0.056, segs=10, rings=8) | move(_fwx + 0.18, hy - hd - 0.19, z_plinth + 0.72)
+] | mat("flower_pink", color=(0.96, 0.45, 0.58), roughness=0.62) | group("house/flowers")
+
+front_box_blooms_y = [
+  sphere(0.056, segs=10, rings=8) | move(_fwx - 0.04, hy - hd - 0.21, z_plinth + 0.73),
+  sphere(0.052, segs=10, rings=8) | move(_fwx + 0.32, hy - hd - 0.17, z_plinth + 0.70)
+] | mat("flower_yellow", color=(0.99, 0.84, 0.26), roughness=0.62) | group("house/flowers")
+
+# Round attic gable window on front (-Y) peak
+attic_win_ring = torus(0.28, 0.050, segs=26, rings=10)
+  | rot(90, 0, 0)
+  | move(0.0, hy - hd - 0.03, 2.78)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/windows")
+
+attic_win_cross = [
+  box(0.52, 0.06, 0.04, at=(0.0, hy - hd - 0.02, 2.78)),
+  box(0.04, 0.06, 0.52, at=(0.0, hy - hd - 0.02, 2.78))
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/windows")
+
+attic_win_glass = cyl(0.26, 0.06, segs=26, axis=y, at=(0.0, hy - hd + 0.01, 2.78))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/windows")
+
+# Back & Left windows
+back_win_glass = box(0.76, 0.06, 0.68, at=(0.0, hy + hd - 0.08, z_plinth + 0.98))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/windows")
+back_win_frame = win_frame_y(0.0, hy + hd, z_plinth + 0.98, 1)
+  | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/windows")
+back_win_shutters = [
+  box(0.25, 0.06, 0.68, at=(-0.54, hy + hd + 0.04, z_plinth + 0.98)) | bevel(all, 0.015, segs=1),
+  box(0.25, 0.06, 0.68, at=( 0.54, hy + hd + 0.04, z_plinth + 0.98)) | bevel(all, 0.015, segs=1)
+] | mat("teal_shutter", color=(0.33, 0.63, 0.60), roughness=0.62) | group("house/windows")
+
+left_win_glass = box(0.06, 0.68, 0.68, at=(-hw + 0.08, hy + 0.05, z_plinth + 0.98))
+  | mat("window_glow", color=(1.00, 0.92, 0.66), roughness=0.22, emissive=(1.00, 0.82, 0.42), emissive_strength=1.4)
+  | group("house/windows")
+left_win_frame = [
+  box(0.12, 0.82, 0.08, at=(-hw - 0.02, hy + 0.05, z_plinth + 1.34)) | bevel(all, 0.015, segs=1),
+  box(0.18, 0.90, 0.08, at=(-hw - 0.05, hy + 0.05, z_plinth + 0.62)) | bevel(all, 0.015, segs=1),
+  box(0.12, 0.08, 0.72, at=(-hw - 0.02, hy + 0.05 - 0.37, z_plinth + 0.98)),
+  box(0.12, 0.08, 0.72, at=(-hw - 0.02, hy + 0.05 + 0.37, z_plinth + 0.98)),
+  box(0.08, 0.042, 0.68, at=(-hw - 0.01, hy + 0.05, z_plinth + 0.98)),
+  box(0.08, 0.68, 0.042, at=(-hw - 0.01, hy + 0.05, z_plinth + 0.98))
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/windows")
+
+# ── 8. Suburban Shade Tree (-X back-left) ───────────────────────────────────
+_trunk_path = bezier([
+  (-2.65, hy - 0.15, 0.05),
+  (-2.70, hy - 0.05, 0.85),
+  (-2.58, hy + 0.08, 1.65),
+  (-2.46, hy + 0.14, 2.22)
+], segs=12)
+_trunk_prof = [(0.24 * cos(2 * pi * i / 12), 0.24 * sin(2 * pi * i / 12)) for i in range(12)]
+tree_trunk = sweep(_trunk_prof, _trunk_path, scale_end=0.50)
+  | mat("tree_bark", color=(0.48, 0.32, 0.20), roughness=0.88) | group("garden/tree")
+
+_branch_path = bezier([
+  (-2.62, hy + 0.04, 1.40),
+  (-2.90, hy - 0.24, 1.65),
+  (-3.08, hy - 0.36, 1.90)
+], segs=8)
+_branch_prof = [(0.10 * cos(2 * pi * i / 10), 0.10 * sin(2 * pi * i / 10)) for i in range(10)]
+tree_branch = sweep(_branch_prof, _branch_path, scale_end=0.45)
+  | mat("tree_bark", color=(0.48, 0.32, 0.20), roughness=0.88) | group("garden/tree")
+
+canopy_deep = [
+  icosphere(0.76, subdiv=2) | scale(1.12, 1.05, 0.90) | move(-2.60, hy + 0.12, 2.42),
+  icosphere(0.58, subdiv=2) | scale(1.08, 1.02, 0.90) | move(-3.14, hy - 0.30, 2.16),
+  icosphere(0.62, subdiv=2) | scale(1.05, 1.08, 0.92) | move(-2.22, hy + 0.62, 2.36)
+] | mat("foliage_deep", color=(0.30, 0.58, 0.26), roughness=0.82) | group("garden/tree")
+
+canopy_mid = [
+  icosphere(0.66, subdiv=2) | scale(1.10, 1.05, 0.92) | move(-2.44, hy - 0.12, 2.78),
+  icosphere(0.54, subdiv=2) | scale(1.05, 1.05, 0.92) | move(-3.02, hy + 0.38, 2.70),
+  icosphere(0.52, subdiv=2) | scale(1.08, 1.00, 0.90) | move(-2.02, hy - 0.02, 2.56)
+] | mat("foliage_mid", color=(0.40, 0.70, 0.30), roughness=0.80) | group("garden/tree")
+
+canopy_light = [
+  icosphere(0.52, subdiv=2) | scale(1.10, 1.05, 0.90) | move(-2.58, hy + 0.12, 3.20),
+  icosphere(0.38, subdiv=2) | move(-2.24, hy - 0.18, 3.08),
+  icosphere(0.36, subdiv=2) | move(-2.94, hy - 0.22, 2.60)
+] | mat("foliage_light", color=(0.56, 0.82, 0.34), roughness=0.78) | group("garden/tree")
+
+# ── 9. Manicured Boxwood Hedges, Flowerbeds, Mailbox, Trash Can & Fence ────
+# Sculpted square-beveled boxwood hedges + round shrubs
+boxwood_hedges = [
+  box(0.76, 0.72, 0.68, z0=0.07) | bevel(all, 0.18, segs=3) | move(-2.00, hy - hd - 0.42, 0),
+  box(0.72, 0.70, 0.66, z0=0.07) | bevel(all, 0.18, segs=3) | move( 1.90, hy - hd - 0.36, 0),
+  box(0.78, 0.78, 0.74, z0=0.07) | bevel(all, 0.22, segs=3) | move( 2.15, hy + 1.42, 0)
+] | mat("foliage_deep", color=(0.30, 0.58, 0.26), roughness=0.82) | group("garden/hedges")
+
+rounded_shrubs = [
+  icosphere(0.36, subdiv=2) | scale(1.12, 1.05, 0.88) | move(-1.42, hy - hd - 0.62, 0.32),
+  icosphere(0.32, subdiv=2) | scale(1.10, 1.02, 0.88) | move( 2.28, hy - hd - 0.12, 0.30),
+  icosphere(0.36, subdiv=2) | scale(1.15, 1.08, 0.86) | move(-1.75, hy + hd + 0.42, 0.34)
+] | mat("foliage_mid", color=(0.40, 0.70, 0.30), roughness=0.80) | group("garden/hedges")
+
+# Bright garden flowerbeds (tufts + pink, yellow, lavender blossoms)
+_fl_leaf_pts = [
+  (-0.98, hy - hd - 0.68), (-1.18, hy - hd - 0.82),
+  ( 1.38, hy - hd - 0.62), ( 1.56, hy - hd - 0.78),
+  ( 2.42, hy - 0.32), ( 2.48, hy + 0.12), ( 2.44, hy + 0.54)
+]
+flowerbed_leaves = [
+  icosphere(0.14, subdiv=1) | scale(1.2, 1.2, 0.65) | move(x, y, 0.14)
+  for (x, y) in _fl_leaf_pts
+] | mat("foliage_light", color=(0.56, 0.82, 0.34), roughness=0.78) | group("garden/flowers")
+
+garden_flowers_p = [
+  sphere(0.068, segs=10, rings=8) | move(-0.96, hy - hd - 0.72, 0.22),
+  sphere(0.065, segs=10, rings=8) | move( 1.40, hy - hd - 0.66, 0.23),
+  sphere(0.068, segs=10, rings=8) | move( 2.44, hy - 0.28, 0.22),
+  sphere(0.065, segs=10, rings=8) | move( 2.48, hy + 0.50, 0.23)
+] | mat("flower_pink", color=(0.96, 0.45, 0.58), roughness=0.62) | group("garden/flowers")
+
+garden_flowers_y = [
+  sphere(0.064, segs=10, rings=8) | move(-1.16, hy - hd - 0.84, 0.22),
+  sphere(0.066, segs=10, rings=8) | move( 1.58, hy - hd - 0.76, 0.22),
+  sphere(0.068, segs=10, rings=8) | move( 2.50, hy + 0.14, 0.23),
+  sphere(0.060, segs=10, rings=8) | move( 2.34, hy - 0.08, 0.21)
+] | mat("flower_yellow", color=(0.99, 0.84, 0.26), roughness=0.62) | group("garden/flowers")
+
+garden_flowers_l = [
+  cone(0.055, 0.015, 0.22, segs=8, z0=0.14) | move(-0.82, hy - hd - 0.64, 0),
+  cone(0.055, 0.015, 0.24, segs=8, z0=0.14) | move( 1.24, hy - hd - 0.56, 0),
+  cone(0.055, 0.015, 0.24, segs=8, z0=0.14) | move( 2.52, hy + 0.72, 0),
+  cone(0.050, 0.015, 0.20, segs=8, z0=0.14) | move( 2.38, hy + 0.68, 0)
+] | mat("flower_lilac", color=(0.66, 0.48, 0.92), roughness=0.62) | group("garden/flowers")
+
+# Curbside Blue Mailbox + Silver Galvanized Trash Can
+mailbox_post = box(0.095, 0.095, 0.78, z0=0.06)
+  | move(1.10, -2.92, 0)
+  | mat("honey_wood", color=(0.76, 0.52, 0.31), roughness=0.66) | group("garden/curbside")
+
+_mb_box = box(0.24, 0.42, 0.18, z0=0.80)
+_mb_top = cyl(0.12, 0.42, segs=16, axis=y, at=(0, 0, 0.98))
+mailbox_body = _mb_box | add(_mb_top)
+  | move(1.10, -2.92, 0)
+  | mat("mailbox_blue", color=(0.30, 0.53, 0.76), roughness=0.45) | group("garden/curbside")
+
+mailbox_flag = [
+  box(0.025, 0.03, 0.18, at=(1.235, -2.90, 1.00)),
+  box(0.025, 0.09, 0.06, at=(1.235, -2.86, 1.07))
+] | mat("mailbox_flag", color=(0.88, 0.25, 0.22), roughness=0.48) | group("garden/curbside")
+
+# Silver outdoor galvanized trash can right beside the mailbox
+_tc_x = 1.54
+_tc_y = -3.14
+_tc_body = cone(0.175, 0.205, 0.54, segs=20, z0=0.10)
+_tc_rim  = torus(0.205, 0.022, segs=20, rings=8) | move(0, 0, 0.63)
+_tc_lid  = cyl(0.215, 0.055, segs=20, z0=0.63) | bevel(top_rim, 0.02, segs=2)
+_tc_hdl  = arc_tube(center=(0, 0, 0.68), rx=0.06, rz=0.045, start=0, end=180, r=0.015)
+trash_can = _tc_body | add(_tc_rim) | add(_tc_lid) | add(_tc_hdl)
+  | move(_tc_x, _tc_y, 0)
+  | mat("metal_trashcan", color=(0.68, 0.71, 0.75), metallic=0.68, roughness=0.34)
+  | group("garden/curbside")
+
+# Crisp L-Shaped Suburban White Picket Fence along right (+X) and back-right (+Y) edges
+_fx = 3.48
+_fy = 3.48
+_picket = box(0.095, 0.048, 0.66, z0=0.07) | bevel(top_rim, 0.028, segs=1)
+_fpost  = box(0.13, 0.13, 0.78, z0=0.07) | bevel(top_rim, 0.025, segs=1)
+
+# Right side fence run (along x = 3.48, y from -1.80 to +3.48)
+_right_ys = [-1.62, -1.36, -1.10, -0.84, -0.58, -0.32, -0.06, 0.20, 0.46, 0.72, 0.98, 1.24, 1.50, 1.76, 2.02, 2.28, 2.54, 2.80, 3.06, 3.30]
+# Back-right fence run (along y = 3.48, x from +0.20 to +3.48)
+_back_xs = [0.38, 0.64, 0.90, 1.16, 1.42, 1.68, 1.94, 2.20, 2.46, 2.72, 2.98, 3.24]
+
+fence_pickets = [
+  _picket | rot(0, 0, 90) | move(_fx, y, 0) for y in _right_ys
+] + [
+  _picket | move(x, _fy, 0) for x in _back_xs
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("garden/fence")
+
+fence_posts = [
+  _fpost | move(_fx, -1.80, 0),
+  _fpost | move(_fx,  0.84, 0),
+  _fpost | move(_fx,  _fy,  0),
+  _fpost | move( 1.84, _fy, 0),
+  _fpost | move( 0.20, _fy, 0)
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("garden/fence")
+
+fence_rails = [
+  box(0.055, 5.28, 0.055, at=(_fx - 0.03, 0.84, 0.26)),
+  box(0.055, 5.28, 0.055, at=(_fx - 0.03, 0.84, 0.56)),
+  box(3.28, 0.055, 0.055, at=(1.84, _fy - 0.03, 0.26)),
+  box(3.28, 0.055, 0.055, at=(1.84, _fy - 0.03, 0.56))
+] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("garden/fence")
