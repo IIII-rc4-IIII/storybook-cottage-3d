@@ -49,8 +49,8 @@ brick_walkway = box(1.16, 1.66, 0.098, z0=0.045)
 
 # Brick runner edging borders along both sides of the walkway
 walkway_edging = [
-  box(0.09, 1.66, 0.106, z0=0.045) | bevel(top_rim, 0.012, segs=1) | move(_px - 0.61, -2.95, 0),
-  box(0.09, 1.66, 0.106, z0=0.045) | bevel(top_rim, 0.012, segs=1) | move(_px + 0.61, -2.95, 0)
+  box(0.09, 1.676, 0.111, z0=0.04) | bevel(top_rim, 0.012, segs=1) | move(_px - 0.61, -2.95, 0),
+  box(0.09, 1.676, 0.111, z0=0.04) | bevel(top_rim, 0.012, segs=1) | move(_px + 0.61, -2.95, 0)
 ] | mat("brick_red", color=(0.66, 0.33, 0.25), roughness=0.85) | group("terrain/walkway")
 
 # Rich brown mulch flowerbed borders hugging front-left, front-right & side foundation
@@ -194,8 +194,17 @@ roof_main = extrude2d(_roof_profile, -_roof_overhang_y, _roof_overhang_y)
   | group("house/roof")
 
 # Crisp bright-white bargeboards framing front & back roof gables
-_barge_front = extrude2d(_roof_profile, _roof_overhang_y - 0.05, _roof_overhang_y + 0.07) | rot(90, 0, 0) | move(0, hy, 0)
-_barge_back  = extrude2d(_roof_profile, -_roof_overhang_y - 0.07, -_roof_overhang_y + 0.05) | rot(90, 0, 0) | move(0, hy, 0)
+# Expanded 12mm proud of _roof_profile to eliminate coplanar z-fighting with roof_main
+_barge_profile = [
+  (-2.1553, z_eave - 0.2381),
+  ( 0.0000, z_ridge + 0.2367),
+  ( 2.1553, z_eave - 0.2381),
+  ( 2.0423, z_eave - 0.4190),
+  ( 0.0000, z_ridge - 0.0367),
+  (-2.0423, z_eave - 0.4190)
+]
+_barge_front = extrude2d(_barge_profile, _roof_overhang_y - 0.025, _roof_overhang_y + 0.07) | rot(90, 0, 0) | move(0, hy, 0)
+_barge_back  = extrude2d(_barge_profile, -_roof_overhang_y - 0.07, -_roof_overhang_y + 0.025) | rot(90, 0, 0) | move(0, hy, 0)
 roof_bargeboards = [_barge_front, _barge_back]
   | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
   | group("house/roof")
@@ -258,7 +267,11 @@ dormer_roof = extrude2d(_dm_roof_prof, -0.44, 0.54)
   | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68)
   | group("house/dormer")
 
-dormer_fascia = extrude2d(_dm_roof_prof, 0.50, 0.57)
+_dm_fascia_prof = [
+  (-0.5366, 0.3108), (0.0, 0.8165), (0.5366, 0.3108),
+  (0.4507, 0.2126), (0.0, 0.6532), (-0.4507, 0.2126)
+]
+dormer_fascia = extrude2d(_dm_fascia_prof, 0.51, 0.57)
   | rot(90, 0, 90)
   | move(0.90, hy - 0.20, 2.50)
   | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
@@ -326,8 +339,8 @@ porch_steps = [
 
 # Crisp white porch step stringer sides
 porch_step_sides = [
-  box(0.08, 0.54, 0.24, z0=0.04) | move(_px - 0.55, hy - hd - 1.14, 0),
-  box(0.08, 0.54, 0.24, z0=0.04) | move(_px + 0.55, hy - hd - 1.14, 0)
+  box(0.08, 0.54, 0.265, z0=0.035) | move(_px - 0.55, hy - hd - 1.14, 0),
+  box(0.08, 0.54, 0.265, z0=0.035) | move(_px + 0.55, hy - hd - 1.14, 0)
 ] | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68) | group("house/porch")
 
 # Bright white turned porch columns with plinth bases & capitals
@@ -366,7 +379,11 @@ porch_canopy = extrude2d(_porch_roof_prof, -0.58, 0.60)
   | mat("roof_slate_dk", color=(0.23, 0.29, 0.36), roughness=0.68)
   | group("house/porch")
 
-porch_fascia = extrude2d(_porch_roof_prof, 0.56, 0.63)
+_porch_fascia_prof = [
+  (-0.9191, 0.0034), (0.0, 0.4936), (0.9191, 0.0034),
+  (0.8226, -0.1051), (0.0, 0.3463), (-0.8226, -0.1051)
+]
+porch_fascia = extrude2d(_porch_fascia_prof, 0.57, 0.63)
   | rot(90, 0, 0)
   | move(_px, hy - hd - 0.46, 1.90)
   | mat("trim_white", color=(0.97, 0.96, 0.93), roughness=0.68)
